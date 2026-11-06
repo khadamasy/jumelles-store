@@ -4,6 +4,7 @@ import {
   CreateBucketCommand,
   PutBucketPolicyCommand,
   PutObjectCommand,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import dotenv from 'dotenv';
 
@@ -90,4 +91,16 @@ export async function putProductImage(filename: string, body: Buffer, contentTyp
       Metadata: { 'x-content-type-options': 'nosniff' },
     })
   );
+}
+
+/** Indique si une photo est déjà présente dans le bucket des produits (migration rejouable sans doublon) */
+export async function productImageExists(key: string): Promise<boolean> {
+  if (!s3) throw new Error('Stockage MinIO non configuré');
+  try {
+    await s3.send(new HeadObjectCommand({ Bucket: BUCKET_PRODUCTS, Key: key }));
+    return true;
+  } catch (err: any) {
+    if (err?.$metadata?.httpStatusCode === 404 || err?.name === 'NotFound') return false;
+    throw err;
+  }
 }
