@@ -4,6 +4,10 @@ import path from 'path';
 
 export default defineConfig({
   plugins: [vue()],
+  build: {
+    // Polices toujours servies en fichiers : la CSP (font-src 'self') refuse les polices data:
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/i.test(file) ? false : undefined),
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

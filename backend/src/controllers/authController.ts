@@ -1,5 +1,7 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { revokeSession } from '../config/sessionRevocation';
 import {
   JWT_SECRET,
   JWT_ISSUER,
@@ -11,7 +13,7 @@ import {
   getCredentialsVersion,
   MIN_ADMIN_PASSWORD_LENGTH,
 } from '../config/security';
-import { AuthenticatedRequest } from '../middlewares/authMiddleware';
+import { AuthenticatedRequest, readCookie } from '../middlewares/authMiddleware';
 
 export const SESSION_COOKIE_NAME = 'jumelles_session';
 const MAX_AGE_SECONDS = 8 * 60 * 60; // 8 heures
@@ -43,12 +45,16 @@ const buildCookieHeader = (value: string, maxAge: number): string => {
   return parts.join('; ');
 };
 
-/** Jeton de session lié à la version courante des identifiants (révoqué si le mot de passe change) */
+/**
+ * Jeton de session lié à la version courante des identifiants (révoqué si le mot de passe change)
+ * et doté d'un identifiant unique (jti) pour pouvoir être fermé à la déconnexion.
+ */
 const signAdminSession = (user: object): string =>
   jwt.sign({ ...user, cv: getCredentialsVersion() }, JWT_SECRET, {
     algorithm: 'HS256',
     issuer: JWT_ISSUER,
     expiresIn: ADMIN_SESSION_DURATION,
+    jwtid: crypto.randomUUID(),
   });
 
 /** Indique si l'administrateur a déjà défini son email et son mot de passe */
@@ -162,8 +168,17 @@ export const updateAdminCredentials = async (req: AuthenticatedRequest, res: Res
   });
 };
 
-/** Déconnexion : efface le cookie HttpOnly côté serveur */
-export const adminLogout = (_req: Request, res: Response) => {
+/** Déconnexion : ferme la session côté serveur (jeton inutilisable même copié) et efface le cookie */
+export const adminLogout = (req: Request, res: Response) => {
+  const token = readCookie(req, SESSION_COOKIE_NAME);
+  if (token) {
+    try {
+      const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'], issuer: JWT_ISSUER }) as jwt.JwtPayload;
+      if (payload.jti && payload.exp) revokeSession(payload.jti, payload.exp);
+    } catch {
+      // Jeton invalide ou expiré : rien à fermer
+    }
+  }
   res.setHeader('Set-Cookie', buildCookieHeader('', 0));
   res.json({ success: true, message: 'Session fermée.' });
 };

@@ -11,6 +11,7 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   // L'API ne sert que du JSON : aucune ressource active autorisée
   res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   const isPublicCatalogGet =

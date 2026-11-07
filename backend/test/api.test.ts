@@ -200,6 +200,31 @@ test('sécurité : jeton Bearer refusé tant que Keycloak n\'est pas activé', a
   assert.equal(res.status, 401);
 });
 
+test('sécurité : après déconnexion, une copie du cookie de session est refusée', async () => {
+  const login = await fetch(
+    `${baseUrl}/api/auth/admin/login`,
+    json('POST', { email: 'gerance@jumelles.sn', password: ADMIN_PASSWORD })
+  );
+  const cookie = (login.headers.get('set-cookie') || '').split(';')[0];
+  const before = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
+  assert.equal(before.status, 200);
+
+  const logout = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
+  assert.equal(logout.status, 200);
+
+  const after = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
+  assert.equal(after.status, 401);
+
+  // Une nouvelle connexion fonctionne normalement
+  const again = await fetch(
+    `${baseUrl}/api/auth/admin/login`,
+    json('POST', { email: 'gerance@jumelles.sn', password: ADMIN_PASSWORD })
+  );
+  const cookie2 = (again.headers.get('set-cookie') || '').split(';')[0];
+  const me2 = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie2 } });
+  assert.equal(me2.status, 200);
+});
+
 test('commandes non confirmées : annulées après le délai, stock libéré une seule fois', async () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { expireStalePendingOrders } = require('../src/controllers/orderController');

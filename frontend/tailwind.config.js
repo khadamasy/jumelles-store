@@ -31,9 +31,9 @@ export default {
         wa: scale('wa', [50, 500, 600, 700]),
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        serif: ['Fraunces', 'Georgia', '"Times New Roman"', 'serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
+        serif: ['"Fraunces Variable"', 'Georgia', '"Times New Roman"', 'serif'],
+        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
       },
       borderRadius: {
         xs: 'var(--r-xs)',
