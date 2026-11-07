@@ -41,7 +41,7 @@
               type="button"
               :aria-label="`Voir : ${img.altText || product.name}`"
               :aria-pressed="activeImage === img.minioUrl"
-              @click="activeImage = img.minioUrl"
+              @click="showPhoto(img)"
             >
               <img loading="lazy" decoding="async" :src="img.minioUrl" alt="" />
             </button>
@@ -213,6 +213,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { setPageMeta } from '../utils/seo';
+import { photoForColor, colorForPhoto } from '../utils/colorPhoto';
 import { useRoute } from 'vue-router';
 import { ProductService } from '../services/api';
 import { useCartStore } from '../stores/cart';
@@ -322,6 +323,22 @@ const selectColor = (color: string) => {
     ofColor.find((v: any) => v.stockQuantity > 0) ||
     ofColor[0];
   if (match) selectVariant(match);
+  // Affiche la photo de ce coloris (photo de groupe : on garde celle affichée)
+  const photo = photoForColor(color, product.value.images || []);
+  if (photo?.minioUrl) activeImage.value = photo.minioUrl;
+};
+
+/** Miniature cliquée : affiche la photo et sélectionne le coloris qu'elle montre */
+const showPhoto = (img: any) => {
+  activeImage.value = img.minioUrl;
+  const color = colorForPhoto(img, uniqueColors.value);
+  if (!color || color === selectedVariant.value?.color) return;
+  const ofColor = product.value.variants.filter((v: any) => v.color === color);
+  const match =
+    ofColor.find((v: any) => v.sizeOrShoeSize === selectedVariant.value?.sizeOrShoeSize && v.stockQuantity > 0) ||
+    ofColor.find((v: any) => v.stockQuantity > 0) ||
+    ofColor[0];
+  if (match) selectVariant(match);
 };
 
 const orderProductByPhone = () => {
@@ -383,6 +400,9 @@ const loadProduct = async () => {
     // Première variante EN STOCK (et non la première tout court, souvent épuisée)
     const variants = product.value.variants || [];
     selectedVariant.value = variants.find((v: any) => v.stockQuantity > 0) || variants[0] || null;
+    // Photo du coloris présélectionné (sinon la première photo)
+    const firstPhoto = selectedVariant.value && photoForColor(selectedVariant.value.color, product.value.images || []);
+    if (firstPhoto?.minioUrl) activeImage.value = firstPhoto.minioUrl;
 
     setPageMeta({
       title: `${product.value.name} — Jumelles Store Dakar`,
