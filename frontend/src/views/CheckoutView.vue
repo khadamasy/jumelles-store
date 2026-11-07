@@ -347,8 +347,13 @@ const handleCheckoutWhatsApp = async () => {
     if (whatsappTab) {
       whatsappTab.opener = null;
       whatsappTab.document.title = 'Ouverture de WhatsApp…';
-      whatsappTab.document.body.innerHTML =
-        '<p style="font-family:sans-serif;text-align:center;margin-top:40vh">Enregistrement de votre commande, ouverture de WhatsApp…</p>';
+      // Styles posés par JavaScript (CSSOM) : un attribut style="" serait bloqué par la CSP héritée
+      const msg = whatsappTab.document.createElement('p');
+      msg.textContent = 'Enregistrement de votre commande, ouverture de WhatsApp…';
+      msg.style.fontFamily = 'sans-serif';
+      msg.style.textAlign = 'center';
+      msg.style.marginTop = '40vh';
+      whatsappTab.document.body.appendChild(msg);
     }
   } catch {
     whatsappTab = null;
