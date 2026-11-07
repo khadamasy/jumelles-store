@@ -217,8 +217,8 @@
 
             <div class="two">
               <div class="panel">
-                <h2 class="panel-t">Chiffre d’affaires par jour</h2>
-                <AdminRevenueChart :bars="chartBars" />
+                <h2 class="panel-t">{{ selectedPeriod === 3650 ? 'Chiffre d’affaires par semaine' : 'Chiffre d’affaires par jour' }}</h2>
+                <AdminRevenueChart :points="chartPoints" :period-label="chartPeriodLabel" />
               </div>
 
               <div class="panel">
@@ -892,35 +892,46 @@ const refreshData = async () => {
 };
 
 // Histogramme du chiffre d'affaires par jour à partir des vraies commandes
-const chartBars = computed(() => {
-  const n = Math.min(selectedPeriod.value === 3650 ? 14 : selectedPeriod.value + 1, 14);
-  const values: number[] = [];
-  const labels: string[] = [];
+/**
+ * Points du graphique (ventes confirmées : payées, en préparation, expédiées, livrées).
+ * Une barre par jour pour Aujourd'hui / 7 / 14 jours ; une barre par semaine sur 12 semaines pour « Tout ».
+ */
+const WEEKS_FOR_ALL = 12;
+const chartPoints = computed(() => {
+  const sold = orders.value.filter((o) => revenueStatuses.has(o.status));
   const now = new Date();
+  const day = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+  const short = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
+  const long = (d: Date) => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const points: Array<{ value: number; label: string; full: string }> = [];
 
-  for (let i = n - 1; i >= 0; i--) {
-    const daySum = orders.value
-      .filter((o) => daysAgo(o.createdAt) === i && revenueStatuses.has(o.status))
-      .reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
-    values.push(daySum);
-    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    labels.push(`${dt.getDate()}/${dt.getMonth() + 1}`);
+  if (selectedPeriod.value === 3650) {
+    for (let w = WEEKS_FOR_ALL - 1; w >= 0; w--) {
+      const value = sold
+        .filter((o) => Math.floor(daysAgo(o.createdAt) / 7) === w)
+        .reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+      const start = day(w * 7 + 6);
+      const end = day(w * 7);
+      points.push({ value, label: short(start), full: `Du ${short(start)} au ${short(end)}` });
+    }
+    return points;
   }
 
-  const maxVal = Math.max(...values, 1);
-  const w = 300 / n;
-  return values.map((val, idx) => {
-    const bh = Math.max(val > 0 ? 6 : 2, (val / maxVal) * 110);
-    return {
-      x: idx * w + w * 0.15,
-      y: 116 - bh,
-      w: w * 0.7,
-      h: bh,
-      value: val,
-      label: labels[idx],
-    };
-  });
+  for (let i = selectedPeriod.value; i >= 0; i--) {
+    const value = sold.filter((o) => daysAgo(o.createdAt) === i).reduce((s, o) => s + (Number(o.totalAmount) || 0), 0);
+    const d = day(i);
+    points.push({ value, label: short(d), full: i === 0 ? 'Aujourd’hui' : long(d) });
+  }
+  return points;
 });
+
+const chartPeriodLabel = computed(() =>
+  selectedPeriod.value === 0
+    ? 'aujourd’hui'
+    : selectedPeriod.value === 3650
+      ? `sur ${WEEKS_FOR_ALL} semaines`
+      : `sur ${selectedPeriod.value + 1} jours`
+);
 
 // Top ventes réel
 const topProducts = computed(() => {
