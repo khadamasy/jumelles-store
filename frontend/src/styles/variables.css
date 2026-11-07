@@ -63,6 +63,18 @@
   --c-wa-600: 23 128 63;
   --c-wa-700: 18 102 50;
 
+  /* Teintes douces de la vitrine (page d'accueil) : fonds de blocs, jamais pour du texte */
+  --c-rose-50: 253 242 241;
+  --c-rose-100: 250 226 224;
+  --c-rose-200: 243 202 199;
+  --c-rose-700: 150 66 72;
+  --c-peach-100: 252 232 214;
+  --c-peach-700: 140 74 30;
+  --c-sage-100: 228 235 222;
+  --c-sage-700: 64 88 54;
+  --c-butter-100: 250 239 204;
+  --c-butter-700: 118 88 14;
+
   /* ---------- Rôles (à utiliser dans les composants) ---------- */
   --bg: rgb(var(--c-sand-50));
   --bg-sunken: rgb(var(--c-sand-100));
@@ -97,6 +109,17 @@
   --wa: rgb(var(--c-wa-600));
   --wa-hover: rgb(var(--c-wa-700));
   --wa-soft: rgb(var(--c-wa-50));
+
+  /* Fonds teintés (texte foncé assorti, contraste ≥ 4,5:1) */
+  --tint-rose: rgb(var(--c-rose-100));
+  --tint-rose-soft: rgb(var(--c-rose-50));
+  --tint-rose-text: rgb(var(--c-rose-700));
+  --tint-peach: rgb(var(--c-peach-100));
+  --tint-peach-text: rgb(var(--c-peach-700));
+  --tint-sage: rgb(var(--c-sage-100));
+  --tint-sage-text: rgb(var(--c-sage-700));
+  --tint-butter: rgb(var(--c-butter-100));
+  --tint-butter-text: rgb(var(--c-butter-700));
 
   --focus-ring: 0 0 0 3px rgb(var(--c-gold-400) / 0.55);
   --overlay: rgb(var(--c-sand-950) / 0.55);
