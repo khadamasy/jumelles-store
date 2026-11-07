@@ -499,6 +499,139 @@ export const memoryStore = {
         { id: 'img-oran-4', productId: 'prod-shoe-5', minioUrl: '/products/mules-jacquard-bronze-coffret.jpg', altText: 'Mules jacquard bronze caramel dans leur boîte prestige', isPrimary: false },
         { id: 'img-oran-5', productId: 'prod-shoe-5', minioUrl: '/products/mules-jacquard-noir-coffret.jpg', altText: 'Mules jacquard noir ébène dans leur boîte prestige', isPrimary: false }
       ]
+    },
+
+    // NOUVEAUTÉ : MULES MOCASSINS EN DAIM À POMPON
+    {
+      id: 'prod-shoe-6',
+      categoryId: 'cat-shoe-2',
+      name: 'Mules Mocassins en Daim à Pompon',
+      slug: 'mules-mocassins-daim-pompon',
+      description: 'Mules mocassins à bout rond en daim velouté, rehaussées d\'un passepoil contrasté et d\'un pompon noué à embouts dorés. Dos ouvert pour se chausser en un geste, semelle intérieure rembourrée pour un confort de toute la journée. Livrées dans leur boîte. Six coloris : Orange, Marron Cognac, Noir, Rose Fuchsia, Bordeaux et Bleu Marine.',
+      basePrice: 12000,
+      isActive: true,
+      isFeatured: true,
+      variants: [
+        { id: 'var-moc-ora-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Orange Vif', sku: 'MOC-ORA-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-ora-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Orange Vif', sku: 'MOC-ORA-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-ora-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Orange Vif', sku: 'MOC-ORA-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-ora-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Orange Vif', sku: 'MOC-ORA-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-ora-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Orange Vif', sku: 'MOC-ORA-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-ora-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Orange Vif', sku: 'MOC-ORA-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Marron Cognac', sku: 'MOC-MAR-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Marron Cognac', sku: 'MOC-MAR-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Marron Cognac', sku: 'MOC-MAR-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Marron Cognac', sku: 'MOC-MAR-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Marron Cognac', sku: 'MOC-MAR-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Marron Cognac', sku: 'MOC-MAR-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Noir Intense', sku: 'MOC-NOI-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Noir Intense', sku: 'MOC-NOI-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Noir Intense', sku: 'MOC-NOI-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Noir Intense', sku: 'MOC-NOI-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Noir Intense', sku: 'MOC-NOI-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-noi-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Noir Intense', sku: 'MOC-NOI-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Rose Fuchsia', sku: 'MOC-FUC-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Rose Fuchsia', sku: 'MOC-FUC-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Rose Fuchsia', sku: 'MOC-FUC-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Rose Fuchsia', sku: 'MOC-FUC-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Rose Fuchsia', sku: 'MOC-FUC-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-fuc-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Rose Fuchsia', sku: 'MOC-FUC-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Bordeaux', sku: 'MOC-BOR-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Bordeaux', sku: 'MOC-BOR-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Bordeaux', sku: 'MOC-BOR-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Bordeaux', sku: 'MOC-BOR-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Bordeaux', sku: 'MOC-BOR-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-bor-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Bordeaux', sku: 'MOC-BOR-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-37', productId: 'prod-shoe-6', sizeOrShoeSize: '37', color: 'Bleu Marine', sku: 'MOC-MAR2-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-38', productId: 'prod-shoe-6', sizeOrShoeSize: '38', color: 'Bleu Marine', sku: 'MOC-MAR2-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-39', productId: 'prod-shoe-6', sizeOrShoeSize: '39', color: 'Bleu Marine', sku: 'MOC-MAR2-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-40', productId: 'prod-shoe-6', sizeOrShoeSize: '40', color: 'Bleu Marine', sku: 'MOC-MAR2-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-41', productId: 'prod-shoe-6', sizeOrShoeSize: '41', color: 'Bleu Marine', sku: 'MOC-MAR2-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-moc-mar2-42', productId: 'prod-shoe-6', sizeOrShoeSize: '42', color: 'Bleu Marine', sku: 'MOC-MAR2-42', stockQuantity: 1, priceAdjustment: 0 }
+      ],
+      images: [
+        { id: 'img-moc-1', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-orange.jpg', altText: 'Mules mocassins en daim orange vif à pompon', isPrimary: true },
+        { id: 'img-moc-2', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-marron.jpg', altText: 'Mules mocassins en daim marron cognac à pompon', isPrimary: false },
+        { id: 'img-moc-3', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-noir.jpg', altText: 'Mules mocassins en daim noir à pompon', isPrimary: false },
+        { id: 'img-moc-4', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-rose-fuchsia.jpg', altText: 'Mules mocassins en daim rose fuchsia à pompon', isPrimary: false },
+        { id: 'img-moc-5', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-bordeaux.jpg', altText: 'Mules mocassins en daim bordeaux à pompon', isPrimary: false },
+        { id: 'img-moc-6', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-bleu-marine.jpg', altText: 'Mules mocassins en daim bleu marine à pompon', isPrimary: false },
+        { id: 'img-moc-7', productId: 'prod-shoe-6', minioUrl: '/products/mocassins-daim-pompon-collection.jpg', altText: 'Mules mocassins en daim à pompon, les six coloris', isPrimary: false }
+      ]
+    },
+
+    // NOUVEAUTÉ : SANDALES À TALON AIGUILLE & BRIDES FINES
+    {
+      id: 'prod-shoe-7',
+      categoryId: 'cat-shoe-1',
+      name: 'Sandales à Talon Aiguille & Brides Fines',
+      slug: 'sandales-talon-aiguille-brides-fines',
+      description: 'Sandales du soir à talon aiguille fin (9 cm), avant ajouré de fines lanières croisées et bride cheville réglable à boucle dorée. Une allure légère et raffinée pour les cérémonies, mariages et soirées. Cinq coloris : Argent, Noir, Doré, Blanc et Chocolat.',
+      basePrice: 12000,
+      isActive: true,
+      isFeatured: true,
+      variants: [
+        { id: 'var-tal-arg-37', productId: 'prod-shoe-7', sizeOrShoeSize: '37', color: 'Argent Miroir', sku: 'TAL-ARG-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-arg-38', productId: 'prod-shoe-7', sizeOrShoeSize: '38', color: 'Argent Miroir', sku: 'TAL-ARG-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-arg-39', productId: 'prod-shoe-7', sizeOrShoeSize: '39', color: 'Argent Miroir', sku: 'TAL-ARG-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-arg-40', productId: 'prod-shoe-7', sizeOrShoeSize: '40', color: 'Argent Miroir', sku: 'TAL-ARG-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-arg-41', productId: 'prod-shoe-7', sizeOrShoeSize: '41', color: 'Argent Miroir', sku: 'TAL-ARG-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-arg-42', productId: 'prod-shoe-7', sizeOrShoeSize: '42', color: 'Argent Miroir', sku: 'TAL-ARG-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-37', productId: 'prod-shoe-7', sizeOrShoeSize: '37', color: 'Noir Satiné', sku: 'TAL-NOI-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-38', productId: 'prod-shoe-7', sizeOrShoeSize: '38', color: 'Noir Satiné', sku: 'TAL-NOI-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-39', productId: 'prod-shoe-7', sizeOrShoeSize: '39', color: 'Noir Satiné', sku: 'TAL-NOI-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-40', productId: 'prod-shoe-7', sizeOrShoeSize: '40', color: 'Noir Satiné', sku: 'TAL-NOI-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-41', productId: 'prod-shoe-7', sizeOrShoeSize: '41', color: 'Noir Satiné', sku: 'TAL-NOI-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-noi-42', productId: 'prod-shoe-7', sizeOrShoeSize: '42', color: 'Noir Satiné', sku: 'TAL-NOI-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-37', productId: 'prod-shoe-7', sizeOrShoeSize: '37', color: 'Doré Métallisé', sku: 'TAL-DOR-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-38', productId: 'prod-shoe-7', sizeOrShoeSize: '38', color: 'Doré Métallisé', sku: 'TAL-DOR-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-39', productId: 'prod-shoe-7', sizeOrShoeSize: '39', color: 'Doré Métallisé', sku: 'TAL-DOR-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-40', productId: 'prod-shoe-7', sizeOrShoeSize: '40', color: 'Doré Métallisé', sku: 'TAL-DOR-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-41', productId: 'prod-shoe-7', sizeOrShoeSize: '41', color: 'Doré Métallisé', sku: 'TAL-DOR-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-dor-42', productId: 'prod-shoe-7', sizeOrShoeSize: '42', color: 'Doré Métallisé', sku: 'TAL-DOR-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-37', productId: 'prod-shoe-7', sizeOrShoeSize: '37', color: 'Blanc Nacré', sku: 'TAL-BLA-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-38', productId: 'prod-shoe-7', sizeOrShoeSize: '38', color: 'Blanc Nacré', sku: 'TAL-BLA-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-39', productId: 'prod-shoe-7', sizeOrShoeSize: '39', color: 'Blanc Nacré', sku: 'TAL-BLA-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-40', productId: 'prod-shoe-7', sizeOrShoeSize: '40', color: 'Blanc Nacré', sku: 'TAL-BLA-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-41', productId: 'prod-shoe-7', sizeOrShoeSize: '41', color: 'Blanc Nacré', sku: 'TAL-BLA-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-bla-42', productId: 'prod-shoe-7', sizeOrShoeSize: '42', color: 'Blanc Nacré', sku: 'TAL-BLA-42', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-37', productId: 'prod-shoe-7', sizeOrShoeSize: '37', color: 'Chocolat', sku: 'TAL-CHO-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-38', productId: 'prod-shoe-7', sizeOrShoeSize: '38', color: 'Chocolat', sku: 'TAL-CHO-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-39', productId: 'prod-shoe-7', sizeOrShoeSize: '39', color: 'Chocolat', sku: 'TAL-CHO-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-40', productId: 'prod-shoe-7', sizeOrShoeSize: '40', color: 'Chocolat', sku: 'TAL-CHO-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-41', productId: 'prod-shoe-7', sizeOrShoeSize: '41', color: 'Chocolat', sku: 'TAL-CHO-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-tal-cho-42', productId: 'prod-shoe-7', sizeOrShoeSize: '42', color: 'Chocolat', sku: 'TAL-CHO-42', stockQuantity: 1, priceAdjustment: 0 }
+      ],
+      images: [
+        { id: 'img-tal-1', productId: 'prod-shoe-7', minioUrl: '/products/sandales-talon-brides-fines-argent.jpg', altText: 'Sandales à talon aiguille et brides fines argent miroir', isPrimary: true },
+        { id: 'img-tal-2', productId: 'prod-shoe-7', minioUrl: '/products/sandales-talon-brides-fines-noir.jpg', altText: 'Sandales à talon aiguille et brides fines noir satiné', isPrimary: false },
+        { id: 'img-tal-3', productId: 'prod-shoe-7', minioUrl: '/products/sandales-talon-brides-fines-dore.jpg', altText: 'Sandales à talon aiguille et brides fines doré métallisé', isPrimary: false },
+        { id: 'img-tal-4', productId: 'prod-shoe-7', minioUrl: '/products/sandales-talon-brides-fines-blanc.jpg', altText: 'Sandales à talon aiguille et brides fines blanc nacré', isPrimary: false },
+        { id: 'img-tal-5', productId: 'prod-shoe-7', minioUrl: '/products/sandales-talon-brides-fines-chocolat.jpg', altText: 'Sandales à talon aiguille et brides fines chocolat', isPrimary: false }
+      ]
+    },
+
+    // NOUVEAUTÉ : MULES PLATES NŒUD BIJOU & TISSU CACHEMIRE
+    {
+      id: 'prod-shoe-8',
+      categoryId: 'cat-shoe-2',
+      name: 'Mules Plates Nœud Bijou & Tissu Cachemire',
+      slug: 'mules-plates-noeud-bijou-cachemire',
+      description: 'Mules plates à bout carré, large bride en tissu imprimé cachemire aux tons rosés, ornée d\'un grand nœud bijou serti de strass et de perles dorées. Semelle intérieure camel en simili cuir. Une pièce lumineuse qui habille une tenue simple.',
+      basePrice: 12000,
+      isActive: true,
+      isFeatured: true,
+      variants: [
+        { id: 'var-nbj-cac-37', productId: 'prod-shoe-8', sizeOrShoeSize: '37', color: 'Cachemire Doré', sku: 'NBJ-CAC-37', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-nbj-cac-38', productId: 'prod-shoe-8', sizeOrShoeSize: '38', color: 'Cachemire Doré', sku: 'NBJ-CAC-38', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-nbj-cac-39', productId: 'prod-shoe-8', sizeOrShoeSize: '39', color: 'Cachemire Doré', sku: 'NBJ-CAC-39', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-nbj-cac-40', productId: 'prod-shoe-8', sizeOrShoeSize: '40', color: 'Cachemire Doré', sku: 'NBJ-CAC-40', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-nbj-cac-41', productId: 'prod-shoe-8', sizeOrShoeSize: '41', color: 'Cachemire Doré', sku: 'NBJ-CAC-41', stockQuantity: 1, priceAdjustment: 0 },
+        { id: 'var-nbj-cac-42', productId: 'prod-shoe-8', sizeOrShoeSize: '42', color: 'Cachemire Doré', sku: 'NBJ-CAC-42', stockQuantity: 1, priceAdjustment: 0 }
+      ],
+      images: [
+        { id: 'img-nbj-1', productId: 'prod-shoe-8', minioUrl: '/products/mules-plates-noeud-bijou-cachemire.jpg', altText: 'Mules plates nœud bijou strass sur tissu cachemire', isPrimary: true }
+      ]
     }
   ] as Product[],
 
@@ -545,7 +678,9 @@ const loadFromPostgres = async (): Promise<boolean> => {
     }
 
     const { rows: catRows } = await client.query('SELECT * FROM categories ORDER BY created_at ASC');
-    const { rows: prodRows } = await client.query('SELECT * FROM products ORDER BY created_at DESC');
+    // Ordre stable du catalogue : du plus ancien au plus récent (nouveautés en bas), puis par
+    // identifiant pour les articles créés au même instant (catalogue de départ)
+    const { rows: prodRows } = await client.query('SELECT * FROM products ORDER BY created_at ASC, id ASC');
 
     if (catRows.length === 0 && prodRows.length === 0) {
       return false; // Base vide : on va y injecter les données initiales

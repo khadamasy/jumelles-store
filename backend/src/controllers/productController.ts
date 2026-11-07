@@ -223,7 +223,8 @@ export const createProduct = async (req: Request, res: Response) => {
       images: newImages,
     };
 
-    memoryStore.products.unshift(newProduct);
+    // En fin de catalogue : même ordre qu'après un rechargement depuis PostgreSQL (plus ancien d'abord)
+    memoryStore.products.push(newProduct);
     await persistStore({ products: [productId] });
 
     res.status(201).json({

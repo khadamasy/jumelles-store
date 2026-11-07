@@ -67,7 +67,7 @@
           <span class="sr-only">Trier</span>
           <ArrowDownUp aria-hidden="true" />
           <select v-model="sortBy" aria-label="Trier les articles">
-            <option value="default">Nouveautés</option>
+            <option value="default">Sélection</option>
             <option value="price-asc">Prix croissant</option>
             <option value="price-desc">Prix décroissant</option>
           </select>
