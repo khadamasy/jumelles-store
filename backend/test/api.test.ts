@@ -200,6 +200,36 @@ test('sécurité : jeton Bearer refusé tant que Keycloak n\'est pas activé', a
   assert.equal(res.status, 401);
 });
 
+test('lien de partage /p/ : aperçu du coloris choisi et redirection vers la fiche', async () => {
+  const res = await fetch(`${baseUrl}/p/sac-main-cuir-graine-cadenas?c=${encodeURIComponent('Rose Poudré')}&t=x`, {
+    redirect: 'manual',
+  });
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  // Photo du coloris demandé, nom et prix pour l'aperçu WhatsApp
+  assert.match(html, /og:image" content="[^"]*sac-cadenas-rose-poudre\.jpg"/);
+  assert.match(html, /og:title" content="Sac à Main Cuir Grainé &amp; Cadenas Métallique"/);
+  assert.match(html, /15\s000 FCFA/);
+  // Redirection vers la fiche, coloris conservé, taille inconnue ignorée
+  assert.match(html, /http-equiv="refresh" content="0;url=\/product\/sac-main-cuir-graine-cadenas\?c=Rose\+Poudr%C3%A9"/);
+
+  // Coloris inexistant : ignoré (photo principale, aucun texte de la requête recopié)
+  const piege = await fetch(`${baseUrl}/p/sac-main-cuir-graine-cadenas?c=${encodeURIComponent('"><script>x</script>')}`);
+  const piegeHtml = await piege.text();
+  assert.ok(!piegeHtml.includes('<script>'));
+
+  // Lien court par variante (coloris + taille) : var-birk-4 = Rose Poudré, Format Médium
+  const court = await fetch(`${baseUrl}/p/var-birk-4`);
+  const courtHtml = await court.text();
+  assert.match(courtHtml, /og:image" content="[^"]*sac-cadenas-rose-poudre\.jpg"/);
+  assert.match(courtHtml, /url=\/product\/sac-main-cuir-graine-cadenas\?c=Rose\+Poudr%C3%A9&amp;t=Format/);
+
+  // Article inconnu : renvoi vers le catalogue
+  const inconnu = await fetch(`${baseUrl}/p/article-qui-n-existe-pas`, { redirect: 'manual' });
+  assert.equal(inconnu.status, 302);
+  assert.equal(inconnu.headers.get('location'), '/catalog');
+});
+
 test('sécurité : après déconnexion, une copie du cookie de session est refusée', async () => {
   const login = await fetch(
     `${baseUrl}/api/auth/admin/login`,

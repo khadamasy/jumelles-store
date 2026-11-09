@@ -107,22 +107,21 @@ import UiQty from './ui/UiQty.vue';
 import IconWhatsApp from './icons/IconWhatsApp.vue';
 import { useCartStore } from '../stores/cart';
 import { useCurrencyStore } from '../stores/currency';
-import { usePhoneStore } from '../stores/phone';
+import { usePhoneStore, buildOrderWhatsAppMessage } from '../stores/phone';
 
 const cartStore = useCartStore();
 const currencyStore = useCurrencyStore();
 const phoneStore = usePhoneStore();
 
 const orderCartByPhone = () => {
-  const summary = cartStore.items
-    .map((i) => {
-      const photoUrl = phoneStore.toAbsolutePhotoUrl(i.imageUrl);
-      return `${i.productName} (${i.color} / ${i.sizeOrShoeSize} x${i.quantity})${photoUrl ? `\nPhoto : ${photoUrl}` : ''}`;
-    })
-    .join('\n\n');
+  // Texte affiché dans la fenêtre (sans lien) ; message WhatsApp : le lien de chaque fiche article
+  const summary = cartStore.items.map((i) => `${i.productName} (${i.color} / ${i.sizeOrShoeSize} x${i.quantity})`).join(', ');
   const firstPhoto = cartStore.items[0]?.imageUrl || '';
+  const message = buildOrderWhatsAppMessage(
+    cartStore.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity }))
+  );
   cartStore.toggleDrawer(false);
-  phoneStore.openModal(`Panier Jumelles Store: ${summary} - Total: ${cartStore.formattedSubtotal}`, firstPhoto);
+  phoneStore.openModal(`${summary} - Total : ${cartStore.formattedSubtotal}`, firstPhoto, message);
 };
 
 const formatPrice = (price: number) => currencyStore.formatPrice(price);

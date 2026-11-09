@@ -218,7 +218,7 @@ import { useRoute } from 'vue-router';
 import { ProductService } from '../services/api';
 import { useCartStore } from '../stores/cart';
 import { useCurrencyStore } from '../stores/currency';
-import { usePhoneStore } from '../stores/phone';
+import { usePhoneStore, buildOrderWhatsAppMessage } from '../stores/phone';
 import IconWhatsApp from '../components/icons/IconWhatsApp.vue';
 import ProductCard from '../components/ProductCard.vue';
 import UiQty from '../components/ui/UiQty.vue';
@@ -343,9 +343,12 @@ const showPhoto = (img: any) => {
 
 const orderProductByPhone = () => {
   if (!product.value || !selectedVariant.value) return;
-  const photoUrl = phoneStore.toAbsolutePhotoUrl(activeImage.value);
-  const summary = `${product.value.name} (${selectedVariant.value.color} / ${selectedVariant.value.sizeOrShoeSize} x${quantity.value})${photoUrl ? `\nPhoto : ${photoUrl}` : ''} - Total: ${currencyStore.toXofOnly(currentPrice.value * quantity.value)}`;
-  phoneStore.openModal(summary, activeImage.value);
+  const v = selectedVariant.value;
+  const total = currencyStore.toXofOnly(currentPrice.value * quantity.value);
+  // Texte affiché dans la fenêtre (sans lien) ; message WhatsApp : le lien de la fiche suffit
+  const summary = `${product.value.name} (${v.color} / ${v.sizeOrShoeSize} x${quantity.value}) - Total : ${total}`;
+  const message = buildOrderWhatsAppMessage([{ variantId: v.id, quantity: quantity.value }]);
+  phoneStore.openModal(summary, activeImage.value, message);
 };
 
 const addToCart = () => {
@@ -400,6 +403,15 @@ const loadProduct = async () => {
     // Première variante EN STOCK (et non la première tout court, souvent épuisée)
     const variants = product.value.variants || [];
     selectedVariant.value = variants.find((v: any) => v.stockQuantity > 0) || variants[0] || null;
+    // Lien de commande WhatsApp (?c=coloris&t=taille) : la gérance voit le choix exact de la cliente
+    const wantedColor = typeof route.query.c === 'string' ? route.query.c : '';
+    const wantedSize = typeof route.query.t === 'string' ? route.query.t : '';
+    if (wantedColor) {
+      const wanted =
+        variants.find((v: any) => v.color === wantedColor && v.sizeOrShoeSize === wantedSize) ||
+        variants.find((v: any) => v.color === wantedColor);
+      if (wanted) selectedVariant.value = wanted;
+    }
     // Photo du coloris présélectionné (sinon la première photo)
     const firstPhoto = selectedVariant.value && photoForColor(selectedVariant.value.color, product.value.images || []);
     if (firstPhoto?.minioUrl) activeImage.value = firstPhoto.minioUrl;

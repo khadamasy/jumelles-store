@@ -68,6 +68,33 @@ export const buildWhatsAppSendUrl = (message: string, phone = '221772087820'): s
   return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
 };
 
+/**
+ * Lien de partage court d'un article : /p/<identifiant de la variante> (coloris + taille).
+ * WhatsApp y trouve la photo du coloris, le nom et le prix (aperçu en haut du message) ;
+ * en cliquant, la gérance arrive sur la fiche, coloris et taille déjà sélectionnés.
+ */
+export const buildProductShareUrl = (variantId: string): string => {
+  const base = (import.meta.env.VITE_PUBLIC_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '');
+  return `${base}/p/${encodeURIComponent(variantId)}`;
+};
+
+export type WhatsAppArticle = { variantId: string; quantity: number };
+
+/**
+ * Message de commande : le lien de chaque article (sa fiche donne déjà toutes les informations),
+ * puis une phrase. Pas de détails recopiés. Quantité ajoutée seulement si elle dépasse 1.
+ */
+export const buildOrderWhatsAppMessage = (articles: WhatsAppArticle[]): string => {
+  const links = articles
+    .map((a) => `${buildProductShareUrl(a.variantId)}${a.quantity > 1 ? ` (x${a.quantity})` : ''}`)
+    .join('\n');
+  const phrase =
+    articles.length > 1
+      ? 'Je souhaite commander les articles ci-dessus. Sont-ils disponibles ?'
+      : 'Je souhaite commander l’article ci-dessus. Est-il disponible ?';
+  return `${links}\n\nBonjour Jumelles Store 👋\n${phrase}\nMerci de me confirmer la livraison 🙏`;
+};
+
 export const usePhoneStore = defineStore('phone', () => {
   const isOpen = ref(false);
   const phoneNumber = ref('+221 77 208 78 20');
@@ -75,14 +102,21 @@ export const usePhoneStore = defineStore('phone', () => {
   const productContext = ref<string>('');
   const productImage = ref<string>('');
   const productLocalImage = ref<string>('');
+  /** Message WhatsApp prêt à envoyer (avec les liens photo), distinct du texte affiché sans lien */
+  const productMessage = ref<string>('');
   const isSubmittingCallback = ref(false);
   const callbackSuccess = ref(false);
   const callbackError = ref('');
   const copied = ref(false);
   const copyFailed = ref(false);
 
-  const openModal = (context?: string, imageUrl?: string) => {
+  /**
+   * context : texte affiché dans la fenêtre (sans lien) ; message : texte WhatsApp complet
+   * (voir buildOrderWhatsAppMessage). Sans message, il est construit à partir du contexte et de la photo.
+   */
+  const openModal = (context?: string, imageUrl?: string, message?: string) => {
     productContext.value = context || '';
+    productMessage.value = message || '';
     productLocalImage.value = imageUrl || '';
     productImage.value = imageUrl ? toAbsolutePhotoUrl(imageUrl) : '';
     callbackSuccess.value = false;
@@ -117,9 +151,11 @@ export const usePhoneStore = defineStore('phone', () => {
   const openWhatsApp = async (customMessage?: string) => {
     let msg = customMessage;
     if (!msg) {
-      if (productContext.value) {
-        const photoPublicUrl = productImage.value;
-        msg = `${photoPublicUrl ? photoPublicUrl + '\n\n' : ''}Bonjour Jumelles Store, je souhaite commander par téléphone l'article suivant :\n${productContext.value}`;
+      if (productMessage.value) {
+        msg = productMessage.value;
+      } else if (productContext.value) {
+        // Un seul lien, en première ligne (aperçu de la photo en haut du message)
+        msg = `${productImage.value ? `${productImage.value}\n\n` : ''}Bonjour Jumelles Store, je souhaite commander :\n\n${productContext.value}`;
       } else {
         msg = `Bonjour Jumelles Store, je souhaite passer une commande par téléphone ou avoir des informations.`;
       }
@@ -167,6 +203,7 @@ export const usePhoneStore = defineStore('phone', () => {
     productContext,
     productImage,
     productLocalImage,
+    productMessage,
     isSubmittingCallback,
     callbackSuccess,
     callbackError,

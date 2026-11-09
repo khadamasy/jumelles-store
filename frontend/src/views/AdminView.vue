@@ -1753,6 +1753,11 @@ onMounted(async () => {
   display: grid;
   gap: var(--s-3);
 }
+/* Un texte saisi par une cliente (nom, note, lien collé) sans espace ne doit jamais élargir la page */
+.cards > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 .tools {
   display: grid;
@@ -2333,7 +2338,7 @@ onMounted(async () => {
     padding: 0;
   }
   .cards {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .frm-2 {
     grid-template-columns: 1fr 1fr;
@@ -2447,7 +2452,7 @@ onMounted(async () => {
 
 @media (min-width: 1280px) {
   .cards {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 </style>

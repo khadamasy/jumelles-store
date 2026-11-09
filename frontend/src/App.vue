@@ -53,7 +53,7 @@ import UiToaster from './components/ui/UiToaster.vue';
 import IconWhatsApp from './components/icons/IconWhatsApp.vue';
 import { useAuthStore } from './stores/auth';
 import { useCartStore } from './stores/cart';
-import { toAbsolutePhotoUrl, buildWhatsAppSendUrl } from './stores/phone';
+import { buildWhatsAppSendUrl, buildOrderWhatsAppMessage } from './stores/phone';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -68,14 +68,10 @@ const showDock = computed(() => !['/admin', '/checkout', '/order-success'].inclu
 
 const dockWhatsAppUrl = computed(() => {
   if (cartStore.items.length > 0) {
-    const firstPhoto = toAbsolutePhotoUrl(cartStore.items[0]?.imageUrl);
-    const summary = cartStore.items
-      .map((i) => {
-        const photoUrl = toAbsolutePhotoUrl(i.imageUrl);
-        return `${i.productName} (${i.color} / ${i.sizeOrShoeSize} x${i.quantity})${photoUrl ? `\nPhoto : ${photoUrl}` : ''}`;
-      })
-      .join('\n\n');
-    const msg = `${firstPhoto ? firstPhoto + '\n\n' : ''}Bonjour Jumelles Store, je souhaite commander par téléphone l'article suivant : Panier Jumelles Store: ${summary} - Total: ${cartStore.formattedSubtotal}`;
+    // Le lien de chaque fiche article suffit (la fiche donne toutes les informations)
+    const msg = buildOrderWhatsAppMessage(
+      cartStore.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity }))
+    );
     return buildWhatsAppSendUrl(msg);
   }
   return buildWhatsAppSendUrl('Bonjour Jumelles Store, je souhaite commander.');

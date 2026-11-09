@@ -247,7 +247,7 @@ import IconWhatsApp from '../components/icons/IconWhatsApp.vue';
 import { useCartStore } from '../stores/cart';
 import { useAuthStore } from '../stores/auth';
 import { useCurrencyStore } from '../stores/currency';
-import { toAbsolutePhotoUrl, copyPhotoToClipboard, buildWhatsAppSendUrl } from '../stores/phone';
+import { copyPhotoToClipboard, buildWhatsAppSendUrl, buildProductShareUrl } from '../stores/phone';
 import { OrderService } from '../services/api';
 
 const router = useRouter();
@@ -393,14 +393,11 @@ const handleCheckoutWhatsApp = async () => {
     const verifiedTotal: number = Number(serverOrder.totalAmount) || 0;
 
     // 2. Formatage du message WhatsApp exclusivement à partir des montants et articles validés par le serveur + lien photo HTTPS public
-    const cartPhotosByVariant = new Map(
-      cartStore.items.map((ci) => [ci.variantId, toAbsolutePhotoUrl(ci.imageUrl)])
-    );
-    const cartPhotosByName = new Map(
-      cartStore.items.map((ci) => [ci.productName, toAbsolutePhotoUrl(ci.imageUrl)])
-    );
+    // Un seul lien dans le message, en toute première ligne : la fiche du premier article
+    // (WhatsApp en affiche l'aperçu avec sa photo) ; le récapitulatif ci-dessous n'a aucun lien
     const firstLocalImage = cartStore.items[0]?.imageUrl || '';
-    const firstPublicPhotoUrl = firstLocalImage ? toAbsolutePhotoUrl(firstLocalImage) : '';
+    const first = cartStore.items[0];
+    const firstPublicPhotoUrl = first ? buildProductShareUrl(first.variantId) : '';
 
     // Copier aussi l'image dans le presse-papiers (Ctrl+V dans WhatsApp) — sans bloquer la commande
     if (firstLocalImage) {
@@ -410,18 +407,14 @@ const handleCheckoutWhatsApp = async () => {
     const itemsListText = serverItems
       .map((item: any, index: number) => {
         const lineTotal = currencyStore.toXofOnly(item.totalPrice);
-        const photoUrl =
-          cartPhotosByVariant.get(item.productVariantId) ||
-          cartPhotosByName.get(item.productName) ||
-          '';
-        return `  ${index + 1}. *${item.productName}*\n     ↳ Détails : ${item.variantDetails}\n     ↳ Quantité : x${item.quantity}\n     ↳ Prix vérifié : ${lineTotal}${photoUrl ? `\n     ↳ Photo : ${photoUrl}` : ''}`;
+        return `  ${index + 1}. *${item.productName}*\n     ↳ Détails : ${item.variantDetails}\n     ↳ Quantité : x${item.quantity}\n     ↳ Prix vérifié : ${lineTotal}`;
       })
       .join('\n\n');
 
     const totalFormatted = currencyStore.toXofOnly(verifiedTotal);
 
     const whatsappMessage =
-`${firstPublicPhotoUrl ? firstPublicPhotoUrl + '\n\n' : ''}Bonjour Maison Jumelles,
+`${firstPublicPhotoUrl ? `${firstPublicPhotoUrl}\n\n` : ''}Bonjour Maison Jumelles,
 
 Je souhaite confirmer ma commande enregistrée sur votre site internet :
 

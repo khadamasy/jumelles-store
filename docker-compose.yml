@@ -115,6 +115,8 @@ services:
       NODE_ENV: production
       TRUST_PROXY: "1"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Definissez ADMIN_PASSWORD dans .env}
+      # Seul email accepté à la connexion gérance (vide : tout email avec le bon mot de passe)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       JWT_SECRET: ${JWT_SECRET:?Definissez JWT_SECRET dans .env (32 caracteres minimum)}
       # Avec HTTPS : https://votre-domaine (sinon les commandes sont refusées par le contrôle d'origine)
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}

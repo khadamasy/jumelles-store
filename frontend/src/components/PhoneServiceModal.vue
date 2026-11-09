@@ -26,7 +26,7 @@
           />
           <span v-else class="ps-ctx-ic"><ShoppingBag aria-hidden="true" /></span>
           <div>
-            <span class="ps-ctx-t">Article sélectionné · le lien photo sera joint sur WhatsApp</span>
+            <span class="ps-ctx-t">Article sélectionné · sa photo sera jointe sur WhatsApp</span>
             <p>{{ phoneStore.productContext }}</p>
           </div>
         </div>
