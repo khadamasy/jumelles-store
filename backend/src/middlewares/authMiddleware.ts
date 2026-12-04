@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { getKey } from '../config/keycloak';
 import { JWT_SECRET, JWT_ISSUER, getCredentialsVersion } from '../config/security';
 import { SESSION_COOKIE_NAME } from '../controllers/authController';
+import { isSessionRevoked } from '../config/sessionRevocation';
 
 export interface AuthenticatedUser {
   sub: string;
@@ -23,7 +24,7 @@ const unauthorized = (res: Response, message = 'Session expirée ou non authenti
   res.status(401).json({ success: false, message });
 
 /** Extrait un cookie par son nom depuis l'en-tête Cookie */
-const readCookie = (req: Request, name: string): string | null => {
+export const readCookie = (req: Request, name: string): string | null => {
   const raw = req.headers.cookie;
   if (!raw) return null;
   for (const part of raw.split(';')) {
@@ -61,9 +62,11 @@ export const requireAuth = (req: AuthenticatedRequest, res: Response, next: Next
       const payload = jwt.verify(cookieToken, JWT_SECRET, {
         algorithms: ['HS256'],
         issuer: JWT_ISSUER,
-      }) as AuthenticatedUser & { cv?: string };
+      }) as AuthenticatedUser & { cv?: string; jti?: string };
       // Session ouverte avec un ancien mot de passe : refusée
       if (payload.cv !== getCredentialsVersion()) return unauthorized(res);
+      // Session fermée par une déconnexion (copie du cookie) : refusée
+      if (isSessionRevoked(payload.jti)) return unauthorized(res);
       req.user = payload;
       return next();
     } catch {
@@ -71,7 +74,11 @@ export const requireAuth = (req: AuthenticatedRequest, res: Response, next: Next
     }
   }
 
-  // Fallback Keycloak OIDC (RS256 uniquement)
+  // Fallback Keycloak OIDC (RS256 uniquement) : DÉSACTIVÉ par défaut. Le site n'utilise que la
+  // session par cookie ; laisser ce chemin ouvert exposait une seconde porte d'entrée admin.
+  if (process.env.KEYCLOAK_ENABLED !== 'true') {
+    return unauthorized(res, 'Accès non autorisé : authentification requise.');
+  }
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return unauthorized(res, 'Accès non autorisé : authentification requise.');
@@ -95,7 +102,8 @@ export const requireAuth = (req: AuthenticatedRequest, res: Response, next: Next
     (err, decoded) => {
       if (err || !decoded || typeof decoded === 'string') return unauthorized(res);
       const claims = decoded as AuthenticatedUser & { azp?: string; aud?: string | string[] };
-      if (claims.azp && claims.azp !== expectedClient && claims.azp !== 'jumelles-frontend') {
+      // azp obligatoire : un jeton émis pour une autre application du realm est refusé
+      if (!claims.azp || (claims.azp !== expectedClient && claims.azp !== 'jumelles-frontend')) {
         return unauthorized(res);
       }
       req.user = claims;

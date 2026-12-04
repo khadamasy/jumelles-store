@@ -10,6 +10,7 @@ import uploadRoutes from './routes/uploadRoutes';
 import phoneRoutes from './routes/phoneRoutes';
 import authRoutes from './routes/authRoutes';
 import { securityHeaders, rateLimit } from './middlewares/security';
+import { memoryStore } from './config/db';
 
 const app: Application = express();
 const isProduction = process.env.NODE_ENV === 'production';
@@ -28,7 +29,7 @@ app.use(securityHeaders);
 // Configuration CORS stricte
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
-  : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  : ['http://localhost:3001', 'http://127.0.0.1:3001'];
 
 // En développement : autoriser uniquement le poste local et le réseau Wi-Fi privé (test mobile)
 const isPrivateNetworkOrigin = (origin: string) =>
@@ -68,6 +69,107 @@ app.use(
 // Route de santé (sans divulgation de l'infrastructure)
 app.get('/health', (req: Request, res: Response) => {
   res.json({ status: 'UP', timestamp: new Date().toISOString() });
+});
+
+// Plan du site pour Google (articles actifs), servi par Nginx sous /sitemap.xml
+const escapeXml = (v: string) =>
+  v.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c] as string));
+
+app.get('/sitemap.xml', (req: Request, res: Response) => {
+  const base = (process.env.PUBLIC_SITE_URL || 'https://jumelles-store.sn').replace(/\/$/, '');
+  const staticPaths = ['/', '/catalog', '/faq-livraison', '/conditions-utilisation', '/politique-confidentialite'];
+  const urls = [
+    ...staticPaths.map((p) => `  <url><loc>${escapeXml(base + p)}</loc></url>`),
+    ...memoryStore.products
+      .filter((p) => p.isActive)
+      .map((p) => `  <url><loc>${escapeXml(`${base}/product/${encodeURIComponent(p.slug)}`)}</loc></url>`),
+  ];
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+});
+
+/**
+ * Lien de partage d'un article (messages WhatsApp) : /p/:idOuSlug?c=Coloris&t=Taille
+ * WhatsApp lit les balises Open Graph de cette petite page pour afficher l'aperçu (photo du coloris
+ * choisi, nom, prix) ; une personne qui ouvre le lien est aussitôt redirigée vers la fiche article,
+ * coloris et taille présélectionnés. Aucun script : redirection par <meta http-equiv="refresh">.
+ */
+const normalizeWords = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3);
+
+app.get('/p/:ref', (req: Request, res: Response) => {
+  const base = (process.env.PUBLIC_SITE_URL || 'https://jumelles-store.sn').replace(/\/$/, '');
+  const ref = String(req.params.ref || '').slice(0, 120);
+
+  // Lien court : identifiant de variante (coloris + taille) → /p/var-perf-1
+  // Lien long (compatibilité) : article + ?c=coloris&t=taille
+  let product = memoryStore.products.find((p) => p.isActive && p.variants.some((v) => v.id === ref));
+  let variant = product?.variants.find((v) => v.id === ref);
+  let sizeKnown = !!variant; // lien court : la taille est celle de la variante
+  if (!product) {
+    product = memoryStore.products.find((p) => p.isActive && (p.slug === ref || p.id === ref));
+    if (!product) return res.redirect(302, '/catalog');
+    // Coloris / taille : uniquement des valeurs qui existent pour cet article
+    const color = typeof req.query.c === 'string' ? req.query.c.slice(0, 60) : '';
+    const size = typeof req.query.t === 'string' ? req.query.t.slice(0, 40) : '';
+    const exact = product.variants.find((v) => v.color === color && v.sizeOrShoeSize === size);
+    variant = exact || product.variants.find((v) => v.color === color);
+    sizeKnown = !!exact;
+  }
+  const chosenColor = variant?.color || '';
+  const chosenSize = variant && sizeKnown ? variant.sizeOrShoeSize : '';
+
+  // Photo du coloris : premier mot de la couleur retrouvé dans le nom ou la description de la photo
+  const mainWord = normalizeWords(chosenColor)[0];
+  const photo =
+    (mainWord &&
+      product.images.find((img) => normalizeWords(`${img.minioUrl} ${img.altText || ''}`).includes(mainWord))) ||
+    product.images.find((img) => img.isPrimary) ||
+    product.images[0];
+  const imageUrl = photo ? (photo.minioUrl.startsWith('/') ? `${base}${photo.minioUrl}` : photo.minioUrl) : '';
+
+  const query = new URLSearchParams();
+  if (chosenColor) query.set('c', chosenColor);
+  if (chosenSize) query.set('t', chosenSize);
+  const target = `/product/${encodeURIComponent(product.slug)}${query.toString() ? `?${query}` : ''}`;
+  const price = `${new Intl.NumberFormat('fr-FR').format(product.basePrice + (variant?.priceAdjustment || 0))} FCFA`;
+  const details = [chosenColor, chosenSize, price].filter(Boolean).join(' · ');
+  const e = escapeXml;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  // Page sans script ni style : seule la redirection et le lien de secours
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+  res.send(`<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<title>${e(product.name)} — Jumelles Store</title>
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="Jumelles Store Dakar">
+<meta property="og:title" content="${e(product.name)}">
+<meta property="og:description" content="${e(details)}">
+${imageUrl ? `<meta property="og:image" content="${e(imageUrl)}">` : ''}
+<meta property="og:url" content="${e(base + target)}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${e(target)}">
+</head><body>
+<p><a href="${e(target)}">${e(product.name)}</a></p>
+</body></html>
+`);
+});
+
+// robots.txt généré avec le vrai domaine (PUBLIC_SITE_URL), servi par Nginx sous /robots.txt
+app.get('/robots.txt', (req: Request, res: Response) => {
+  const base = (process.env.PUBLIC_SITE_URL || 'https://jumelles-store.sn').replace(/\/$/, '');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${base}/sitemap.xml\n`);
 });
 
 // Enregistrement des routes API
